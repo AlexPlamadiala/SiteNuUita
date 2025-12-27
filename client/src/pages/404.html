@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagină negăsită - NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    
+    <style>
+        .error-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: var(--gradient-warm);
+            padding: 20px;
+        }
+        
+        .error-content {
+            background: white;
+            padding: 60px;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            max-width: 500px;
+        }
+        
+        .error-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+        }
+        
+        .error-code {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .error-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .error-text {
+            color: var(--gray-600);
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-page">
+        <div class="error-content">
+            <div class="error-icon">🔍</div>
+            <div class="error-code">404</div>
+            <h1 class="error-title">Pagină negăsită</h1>
+            <p class="error-text">Oops! Pagina pe care o cauți nu există sau a fost mutată.</p>
+            <a href="/" class="btn btn-primary">Înapoi acasă</a>
+        </div>
+    </div>
+</body>
+</html>

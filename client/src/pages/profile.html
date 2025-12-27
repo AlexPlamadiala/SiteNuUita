@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <div class="sidebar-overlay"></div>
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-logo">🎂 NuUita.ro</a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard.html" class="sidebar-nav-item"><span class="icon">📊</span> Dashboard</a>
+                <a href="/contacts.html" class="sidebar-nav-item"><span class="icon">👥</span> Contacte</a>
+                <a href="/events.html" class="sidebar-nav-item"><span class="icon">📅</span> Evenimente</a>
+                <a href="/profile.html" class="sidebar-nav-item active"><span class="icon">👤</span> Profil</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="sidebar-nav-item" data-action="logout"><span class="icon">🚪</span> Deconectare</a>
+            </div>
+        </aside>
+        
+        <main class="main-area">
+            <header class="main-header">
+                <button class="mobile-menu-toggle" onclick="App.toggleSidebar()">☰</button>
+                <h1>Profilul meu</h1>
+            </header>
+            
+            <div class="main-content-area">
+                <div style="max-width: 600px;">
+                    <!-- Profile Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">Informații personale</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="profileForm">
+                                <div class="form-group">
+                                    <label class="form-label">Prenume</label>
+                                    <input type="text" name="first_name" class="form-control" id="firstName">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Nume</label>
+                                    <input type="text" name="last_name" class="form-control" id="lastName">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Telefon</label>
+                                    <input type="tel" name="phone" class="form-control" id="phone">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Salvează modificările</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Subscription Card -->
+                    <div class="card mb-4" id="subscriptionCard">
+                        <div class="card-header">
+                            <h3 class="card-title">Abonament</h3>
+                        </div>
+                        <div class="card-body" id="subscriptionInfo">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    
+                    <!-- Change Password Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3 class="card-title">Schimbă parola</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="passwordForm">
+                                <div class="form-group">
+                                    <label class="form-label">Parola curentă</label>
+                                    <input type="password" name="currentPassword" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Parola nouă</label>
+                                    <input type="password" name="newPassword" class="form-control" required minlength="6">
+                                </div>
+                                <button type="submit" class="btn btn-outline">Schimbă parola</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Danger Zone -->
+                    <div class="card" style="border: 2px solid var(--error-color);">
+                        <div class="card-header">
+                            <h3 class="card-title" style="color: var(--error-color);">⚠️ Zonă periculoasă</h3>
+                        </div>
+                        <div class="card-body">
+                            <p style="margin-bottom: 15px;">Ștergerea contului este permanentă și nu poate fi anulată.</p>
+                            <button class="btn btn-danger" onclick="deleteAccount()">Șterge contul</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        if (!App.requireAuth()) {}
+        
+        async function loadProfile() {
+            try {
+                const response = await API.users.getProfile();
+                const { user, stats, limits } = response;
+                
+                document.getElementById('firstName').value = user.first_name;
+                document.getElementById('lastName').value = user.last_name;
+                document.getElementById('email').value = user.email;
+                document.getElementById('phone').value = user.phone || '';
+                
+                // Subscription info
+                const subInfo = document.getElementById('subscriptionInfo');
+                if (user.subscription_type === 'premium') {
+                    subInfo.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <span class="badge badge-premium" style="font-size: 1rem; padding: 8px 16px;">⭐ Premium</span>
+                            <span>Contacte și evenimente nelimitate</span>
+                        </div>
+                    `;
+                } else {
+                    subInfo.innerHTML = `
+                        <div style="margin-bottom: 15px;">
+                            <span class="badge badge-primary" style="font-size: 1rem; padding: 8px 16px;">Plan Gratuit</span>
+                        </div>
+                        <p>Ai folosit <strong>${stats.contacts}</strong> din <strong>${limits?.maxContacts || 5}</strong> contacte</p>
+                        <p>Ai folosit <strong>${stats.events}</strong> din <strong>${limits?.maxEvents || 10}</strong> evenimente</p>
+                        <a href="/pricing.html" class="btn btn-primary mt-2">Treci la Premium ⭐</a>
+                    `;
+                }
+            } catch (error) {
+                App.showToast('Eroare la încărcarea profilului', 'error');
+            }
+        }
+        
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            try {
+                await API.users.updateProfile(App.getFormData(this));
+                App.showToast('Profil actualizat!', 'success');
+            } catch (error) {
+                App.showToast(error.message, 'error');
+            }
+        });
+        
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            try {
+                await API.auth.changePassword(App.getFormData(this));
+                App.showToast('Parolă schimbată!', 'success');
+                this.reset();
+            } catch (error) {
+                App.showToast(error.message, 'error');
+            }
+        });
+        
+        function deleteAccount() {
+            App.confirm('Ești absolut sigur? Această acțiune NU poate fi anulată!', () => {
+                const password = prompt('Introdu parola pentru confirmare:');
+                if (password) {
+                    API.users.deleteAccount(password)
+                        .then(() => {
+                            App.showToast('Cont șters. La revedere!', 'success');
+                            setTimeout(() => window.location.href = '/', 2000);
+                        })
+                        .catch(err => App.showToast(err.message, 'error'));
+                }
+            });
+        }
+        
+        loadProfile();
+    </script>
+</body>
+</html>

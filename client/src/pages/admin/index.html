@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <div class="sidebar-overlay"></div>
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-logo">🎂 NuUita.ro</a>
+                <span class="badge badge-primary">Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin" class="sidebar-nav-item active"><span class="icon">📊</span> Dashboard</a>
+                <a href="/admin/users.html" class="sidebar-nav-item"><span class="icon">👥</span> Utilizatori</a>
+                <a href="/admin/settings.html" class="sidebar-nav-item"><span class="icon">⚙️</span> Setări</a>
+                <hr style="margin: 15px 25px; border: none; border-top: 1px solid var(--gray-200);">
+                <a href="/dashboard.html" class="sidebar-nav-item"><span class="icon">🏠</span> Site principal</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="sidebar-nav-item" data-action="logout"><span class="icon">🚪</span> Deconectare</a>
+            </div>
+        </aside>
+        
+        <main class="main-area">
+            <header class="main-header admin-header">
+                <button class="mobile-menu-toggle" onclick="App.toggleSidebar()">☰</button>
+                <h1>Panou Administrare</h1>
+            </header>
+            
+            <div class="main-content-area">
+                <!-- Stats -->
+                <div class="admin-stats" id="adminStats">
+                    <div class="admin-stat-card">
+                        <h3 id="totalUsers">-</h3>
+                        <p>Utilizatori total</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <h3 id="newUsers">-</h3>
+                        <p>Noi săptămâna asta</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <h3 id="premiumUsers">-</h3>
+                        <p>Utilizatori Premium</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <h3 id="todayEvents">-</h3>
+                        <p>Evenimente azi</p>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Acțiuni rapide</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                            <a href="/admin/users.html" class="btn btn-outline">👥 Gestionare utilizatori</a>
+                            <a href="/admin/settings.html" class="btn btn-outline">🎨 Personalizare temă</a>
+                            <a href="/admin/settings.html" class="btn btn-outline">📝 Tipuri evenimente</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        if (!App.requireAdmin()) {}
+        
+        async function loadDashboard() {
+            try {
+                const response = await API.admin.getDashboard();
+                const { dashboard } = response;
+                
+                document.getElementById('totalUsers').textContent = dashboard.users.total;
+                document.getElementById('newUsers').textContent = dashboard.users.newThisWeek;
+                document.getElementById('premiumUsers').textContent = dashboard.users.premium;
+                document.getElementById('todayEvents').textContent = dashboard.todayEvents;
+            } catch (error) {
+                App.showToast('Eroare la încărcarea datelor', 'error');
+            }
+        }
+        
+        loadDashboard();
+    </script>
+</body>
+</html>

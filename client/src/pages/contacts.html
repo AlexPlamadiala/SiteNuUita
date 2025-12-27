@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacte - NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <div class="sidebar-overlay"></div>
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-logo">🎂 NuUita.ro</a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard.html" class="sidebar-nav-item"><span class="icon">📊</span> Dashboard</a>
+                <a href="/contacts.html" class="sidebar-nav-item active"><span class="icon">👥</span> Contacte</a>
+                <a href="/events.html" class="sidebar-nav-item"><span class="icon">📅</span> Evenimente</a>
+                <a href="/profile.html" class="sidebar-nav-item"><span class="icon">👤</span> Profil</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="sidebar-nav-item" data-action="logout"><span class="icon">🚪</span> Deconectare</a>
+            </div>
+        </aside>
+        
+        <main class="main-area">
+            <header class="main-header">
+                <button class="mobile-menu-toggle" onclick="App.toggleSidebar()">☰</button>
+                <h1>Contacte</h1>
+                <button class="btn btn-primary" onclick="openAddModal()">+ Adaugă contact</button>
+            </header>
+            
+            <div class="main-content-area">
+                <div id="contactsGrid" class="contacts-grid">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add/Edit Contact Modal -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Adaugă contact</h3>
+                <button class="modal-close" onclick="App.closeModal('contactModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="contactForm">
+                    <input type="hidden" name="id" id="contactId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nume *</label>
+                        <input type="text" name="name" class="form-control" placeholder="Ex: Maria Ionescu" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Relație</label>
+                        <input type="text" name="relationship" class="form-control" placeholder="Ex: Mamă, Prieten, Coleg">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="email@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Telefon</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="+40 7XX XXX XXX">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Note</label>
+                        <textarea name="notes" class="form-control" rows="3" placeholder="Note despre această persoană..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="App.closeModal('contactModal')">Anulează</button>
+                <button class="btn btn-primary" onclick="saveContact()">Salvează</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        if (!App.requireAuth()) {}
+        
+        let contactsList = [];
+        
+        async function loadContacts() {
+            try {
+                const response = await API.contacts.getAll();
+                contactsList = response.contacts;
+                renderContacts();
+            } catch (error) {
+                App.showToast('Eroare la încărcarea contactelor', 'error');
+            }
+        }
+        
+        function renderContacts() {
+            const grid = document.getElementById('contactsGrid');
+            
+            if (contactsList.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">👥</div>
+                        <h3 class="empty-state-title">Niciun contact încă</h3>
+                        <p class="empty-state-text">Adaugă persoanele importante din viața ta.</p>
+                        <button class="btn btn-primary" onclick="openAddModal()">+ Adaugă primul contact</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = contactsList.map(contact => `
+                <div class="contact-card">
+                    <div class="contact-header">
+                        <div class="contact-avatar">${App.getInitials(contact.name)}</div>
+                        <div>
+                            <div class="contact-name">${contact.name}</div>
+                            <div class="contact-relationship">${contact.relationship || 'Fără relație specificată'}</div>
+                        </div>
+                    </div>
+                    ${contact.email ? `<p style="color: var(--gray-600); font-size: 0.9rem;">📧 ${contact.email}</p>` : ''}
+                    ${contact.phone ? `<p style="color: var(--gray-600); font-size: 0.9rem;">📱 ${contact.phone}</p>` : ''}
+                    <div class="contact-actions">
+                        <button class="btn btn-sm btn-outline" onclick="editContact(${contact.id})">✏️ Editează</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteContact(${contact.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Adaugă contact';
+            document.getElementById('contactForm').reset();
+            document.getElementById('contactId').value = '';
+            App.openModal('contactModal');
+        }
+        
+        function editContact(id) {
+            const contact = contactsList.find(c => c.id === id);
+            if (!contact) return;
+            
+            document.getElementById('modalTitle').textContent = 'Editează contact';
+            document.getElementById('contactId').value = contact.id;
+            
+            const form = document.getElementById('contactForm');
+            form.name.value = contact.name;
+            form.relationship.value = contact.relationship || '';
+            form.email.value = contact.email || '';
+            form.phone.value = contact.phone || '';
+            form.notes.value = contact.notes || '';
+            
+            App.openModal('contactModal');
+        }
+        
+        async function saveContact() {
+            const form = document.getElementById('contactForm');
+            const data = App.getFormData(form);
+            const id = data.id;
+            delete data.id;
+            
+            try {
+                if (id) {
+                    await API.contacts.update(id, data);
+                    App.showToast('Contact actualizat!', 'success');
+                } else {
+                    await API.contacts.create(data);
+                    App.showToast('Contact adăugat!', 'success');
+                }
+                
+                App.closeModal('contactModal');
+                loadContacts();
+            } catch (error) {
+                App.showToast(error.message, 'error');
+            }
+        }
+        
+        function deleteContact(id) {
+            App.confirm('Ești sigur că vrei să ștergi acest contact?', async () => {
+                try {
+                    await API.contacts.delete(id);
+                    App.showToast('Contact șters!', 'success');
+                    loadContacts();
+                } catch (error) {
+                    App.showToast(error.message, 'error');
+                }
+            });
+        }
+        
+        loadContacts();
+    </script>
+</body>
+</html>

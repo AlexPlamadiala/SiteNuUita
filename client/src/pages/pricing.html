@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prețuri - NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    
+    <style>
+        .pricing-page {
+            min-height: 100vh;
+            background: var(--background-color);
+        }
+        
+        .pricing-header {
+            background: var(--gradient-primary);
+            padding: 80px 0;
+            text-align: center;
+            color: white;
+        }
+        
+        .pricing-header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .pricing-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .pricing-cards {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 60px 20px;
+            margin-top: -60px;
+            flex-wrap: wrap;
+        }
+        
+        .pricing-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            width: 350px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            position: relative;
+        }
+        
+        .pricing-card.featured {
+            transform: scale(1.05);
+            border: 3px solid var(--primary-color);
+        }
+        
+        .pricing-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gradient-sunset);
+            color: white;
+            padding: 8px 20px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .pricing-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .pricing-name {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .pricing-price {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .pricing-price span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--gray-600);
+        }
+        
+        .pricing-features {
+            list-style: none;
+            margin: 30px 0;
+            text-align: left;
+        }
+        
+        .pricing-features li {
+            padding: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .pricing-features li::before {
+            content: '✓';
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .pricing-features li.disabled {
+            color: var(--gray-500);
+        }
+        
+        .pricing-features li.disabled::before {
+            content: '✕';
+            color: var(--gray-400);
+        }
+    </style>
+</head>
+<body class="pricing-page">
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">🎂 NuUita.ro</a>
+            <div class="navbar-actions">
+                <a href="/login.html" class="btn btn-outline">Autentificare</a>
+                <a href="/register.html" class="btn btn-primary">Înregistrare</a>
+            </div>
+        </div>
+    </nav>
+    
+    <header class="pricing-header">
+        <div class="container">
+            <h1>Alege planul potrivit pentru tine</h1>
+            <p>Începe gratuit, upgradează când ai nevoie de mai mult</p>
+        </div>
+    </header>
+    
+    <div class="pricing-cards">
+        <div class="pricing-card">
+            <div class="pricing-icon">🆓</div>
+            <h2 class="pricing-name">Gratuit</h2>
+            <div class="pricing-price">0 <span>RON</span></div>
+            
+            <ul class="pricing-features">
+                <li>5 contacte</li>
+                <li>10 evenimente</li>
+                <li>Notificări prin email</li>
+                <li>Template-uri de bază</li>
+                <li class="disabled">Notificări SMS</li>
+                <li class="disabled">Notificări WhatsApp</li>
+                <li class="disabled">Template-uri premium</li>
+            </ul>
+            
+            <a href="/register.html" class="btn btn-outline" style="width: 100%;">Începe gratuit</a>
+        </div>
+        
+        <div class="pricing-card featured">
+            <div class="pricing-badge">⭐ Recomandat</div>
+            <div class="pricing-icon">👑</div>
+            <h2 class="pricing-name">Premium</h2>
+            <div class="pricing-price">19.99 <span>RON/lună</span></div>
+            
+            <ul class="pricing-features">
+                <li>Contacte nelimitate</li>
+                <li>Evenimente nelimitate</li>
+                <li>Notificări prin email</li>
+                <li>Notificări SMS</li>
+                <li>Notificări WhatsApp</li>
+                <li>Toate template-urile</li>
+                <li>Suport prioritar</li>
+            </ul>
+            
+            <a href="/register.html" class="btn btn-primary" style="width: 100%;">Alege Premium</a>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 NuUita.ro. Toate drepturile rezervate.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-logo">
+                    🎂 NuUita.ro
+                </a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="/dashboard.html" class="sidebar-nav-item active">
+                    <span class="icon">📊</span>
+                    Dashboard
+                </a>
+                <a href="/contacts.html" class="sidebar-nav-item">
+                    <span class="icon">👥</span>
+                    Contacte
+                </a>
+                <a href="/events.html" class="sidebar-nav-item">
+                    <span class="icon">📅</span>
+                    Evenimente
+                </a>
+                <a href="/profile.html" class="sidebar-nav-item">
+                    <span class="icon">👤</span>
+                    Profil
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="#" class="sidebar-nav-item" data-action="logout">
+                    <span class="icon">🚪</span>
+                    Deconectare
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Area -->
+        <main class="main-area">
+            <header class="main-header">
+                <button class="mobile-menu-toggle" onclick="App.toggleSidebar()">☰</button>
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <span id="userGreeting">Bună ziua!</span>
+                </div>
+            </header>
+            
+            <div class="main-content-area">
+                <!-- Stats -->
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">👥</div>
+                        <div class="stat-info">
+                            <h3 id="totalContacts">-</h3>
+                            <p>Contacte</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">📅</div>
+                        <div class="stat-info">
+                            <h3 id="totalEvents">-</h3>
+                            <p>Evenimente</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning">🔔</div>
+                        <div class="stat-info">
+                            <h3 id="upcomingCount">-</h3>
+                            <p>Următoarele 30 zile</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon info">🎂</div>
+                        <div class="stat-info">
+                            <h3 id="todayCount">-</h3>
+                            <p>Azi</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Today's Events -->
+                <section class="events-section" id="todaySection">
+                    <div class="section-header">
+                        <h2>🎉 Evenimente de azi</h2>
+                    </div>
+                    <div id="todayEvents" class="event-list">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </section>
+                
+                <!-- Upcoming Events -->
+                <section class="events-section">
+                    <div class="section-header">
+                        <h2>📅 Următoarele evenimente</h2>
+                        <a href="/events.html" class="btn btn-sm btn-outline">Vezi toate</a>
+                    </div>
+                    <div id="upcomingEvents" class="event-list">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </section>
+                
+                <!-- Limits Warning (for free users) -->
+                <div id="limitsWarning" class="card hidden" style="background: linear-gradient(135deg, #fff9e6, #fff3cc); border: 2px solid #FFD93D;">
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div style="font-size: 3rem;">⭐</div>
+                        <div style="flex: 1;">
+                            <h3 style="margin-bottom: 5px;">Treci la Premium!</h3>
+                            <p style="margin: 0; color: var(--gray-600);" id="limitsText">
+                                Ai folosit X din Y contacte. Upgradează pentru contacte și evenimente nelimitate!
+                            </p>
+                        </div>
+                        <a href="/pricing.html" class="btn btn-primary">Upgrade</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        // Verifică autentificarea
+        if (!App.requireAuth()) {
+            // requireAuth redirecționează automat
+        }
+        
+        // Încarcă dashboard-ul
+        async function loadDashboard() {
+            try {
+                const user = API.auth.getUser();
+                document.getElementById('userGreeting').textContent = `Bună, ${user?.first_name || 'utilizator'}!`;
+                
+                const response = await API.users.getDashboard();
+                const { dashboard } = response;
+                
+                // Update stats
+                document.getElementById('totalContacts').textContent = dashboard.stats.totalContacts;
+                document.getElementById('totalEvents').textContent = dashboard.stats.totalEvents;
+                document.getElementById('upcomingCount').textContent = dashboard.stats.upcomingCount;
+                document.getElementById('todayCount').textContent = dashboard.todayEvents.length;
+                
+                // Today's events
+                const todayContainer = document.getElementById('todayEvents');
+                const todaySection = document.getElementById('todaySection');
+                
+                if (dashboard.todayEvents.length === 0) {
+                    todaySection.classList.add('hidden');
+                } else {
+                    todayContainer.innerHTML = dashboard.todayEvents.map(event => `
+                        <div class="event-card today">
+                            <div class="event-icon">${event.icon || '🎂'}</div>
+                            <div class="event-info">
+                                <div class="event-title">${event.title}</div>
+                                <div class="event-meta">
+                                    <span class="event-contact">👤 ${event.contact_name}</span>
+                                </div>
+                            </div>
+                            <span class="days-badge today">Azi! 🎉</span>
+                        </div>
+                    `).join('');
+                }
+                
+                // Upcoming events
+                const upcomingContainer = document.getElementById('upcomingEvents');
+                
+                if (dashboard.upcomingEvents.length === 0) {
+                    upcomingContainer.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📅</div>
+                            <h3 class="empty-state-title">Niciun eveniment în următoarele 30 de zile</h3>
+                            <p class="empty-state-text">Adaugă contacte și evenimente pentru a primi notificări.</p>
+                            <a href="/contacts.html" class="btn btn-primary">Adaugă contact</a>
+                        </div>
+                    `;
+                } else {
+                    upcomingContainer.innerHTML = dashboard.upcomingEvents.slice(0, 5).map(event => {
+                        let badgeClass = 'upcoming';
+                        let badgeText = `În ${event.days_until} zile`;
+                        
+                        if (event.days_until === 0) {
+                            badgeClass = 'today';
+                            badgeText = 'Azi!';
+                        } else if (event.days_until <= 7) {
+                            badgeClass = 'soon';
+                        }
+                        
+                        return `
+                            <div class="event-card" style="border-left-color: ${event.color || '#FF6B6B'}">
+                                <div class="event-icon">${event.icon || '🎂'}</div>
+                                <div class="event-info">
+                                    <div class="event-title">${event.title}</div>
+                                    <div class="event-meta">
+                                        <span class="event-date">📅 ${App.formatDate(event.event_date)}</span>
+                                        <span class="event-contact">👤 ${event.contact_name}</span>
+                                    </div>
+                                </div>
+                                <span class="days-badge ${badgeClass}">${badgeText}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+                
+                // Limits warning for free users
+                if (dashboard.limits) {
+                    const { contactsUsed, maxContacts, eventsUsed, maxEvents } = dashboard.limits;
+                    const contactPercent = (contactsUsed / maxContacts) * 100;
+                    const eventPercent = (eventsUsed / maxEvents) * 100;
+                    
+                    if (contactPercent >= 60 || eventPercent >= 60) {
+                        document.getElementById('limitsWarning').classList.remove('hidden');
+                        document.getElementById('limitsText').textContent = 
+                            `Ai folosit ${contactsUsed} din ${maxContacts} contacte și ${eventsUsed} din ${maxEvents} evenimente.`;
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Dashboard error:', error);
+                App.showToast('Eroare la încărcarea dashboard-ului', 'error');
+            }
+        }
+        
+        loadDashboard();
+    </script>
+</body>
+</html>

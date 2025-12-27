@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utilizatori - Admin NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <div class="sidebar-overlay"></div>
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-logo">🎂 NuUita.ro</a>
+                <span class="badge badge-primary">Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin" class="sidebar-nav-item"><span class="icon">📊</span> Dashboard</a>
+                <a href="/admin/users.html" class="sidebar-nav-item active"><span class="icon">👥</span> Utilizatori</a>
+                <a href="/admin/settings.html" class="sidebar-nav-item"><span class="icon">⚙️</span> Setări</a>
+                <hr style="margin: 15px 25px; border: none; border-top: 1px solid var(--gray-200);">
+                <a href="/dashboard.html" class="sidebar-nav-item"><span class="icon">🏠</span> Site principal</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="sidebar-nav-item" data-action="logout"><span class="icon">🚪</span> Deconectare</a>
+            </div>
+        </aside>
+        
+        <main class="main-area">
+            <header class="main-header admin-header">
+                <button class="mobile-menu-toggle" onclick="App.toggleSidebar()">☰</button>
+                <h1>Utilizatori</h1>
+            </header>
+            
+            <div class="main-content-area">
+                <!-- Search -->
+                <div class="card mb-4">
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <input type="text" id="searchInput" class="form-control" placeholder="Caută după email sau nume..." style="flex: 1;">
+                        <select id="roleFilter" class="form-control" style="width: auto;">
+                            <option value="">Toate rolurile</option>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="loadUsers()">Caută</button>
+                    </div>
+                </div>
+                
+                <!-- Users Table -->
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Utilizator</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>Abonament</th>
+                                <th>Status</th>
+                                <th>Data înregistrării</th>
+                                <th>Acțiuni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr><td colspan="7" class="text-center">Se încarcă...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Edit User Modal -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Editează utilizator</h3>
+                <button class="modal-close" onclick="App.closeModal('userModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <input type="hidden" id="userId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Rol</label>
+                        <select name="role" class="form-control" id="userRole">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Abonament</label>
+                        <select name="subscription_type" class="form-control" id="userSubscription">
+                            <option value="free">Gratuit</option>
+                            <option value="premium">Premium</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" name="is_active" id="userActive">
+                            Cont activ
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="App.closeModal('userModal')">Anulează</button>
+                <button class="btn btn-primary" onclick="saveUser()">Salvează</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        if (!App.requireAdmin()) {}
+        
+        let usersList = [];
+        
+        async function loadUsers() {
+            try {
+                const search = document.getElementById('searchInput').value;
+                const role = document.getElementById('roleFilter').value;
+                
+                const response = await API.admin.getUsers({ search, role });
+                usersList = response.users;
+                renderUsers();
+            } catch (error) {
+                App.showToast('Eroare la încărcarea utilizatorilor', 'error');
+            }
+        }
+        
+        function renderUsers() {
+            const tbody = document.getElementById('usersTable');
+            
+            if (usersList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">Niciun utilizator găsit</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = usersList.map(user => `
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="avatar avatar-sm">${App.getInitials(user.first_name + ' ' + user.last_name)}</div>
+                            <span>${user.first_name} ${user.last_name}</span>
+                        </div>
+                    </td>
+                    <td>${user.email}</td>
+                    <td><span class="badge ${user.role === 'admin' ? 'badge-primary' : ''}">${user.role}</span></td>
+                    <td><span class="badge ${user.subscription_type === 'premium' ? 'badge-premium' : 'badge-primary'}">${user.subscription_type}</span></td>
+                    <td><span class="badge ${user.is_active ? 'badge-success' : 'badge-warning'}">${user.is_active ? 'Activ' : 'Inactiv'}</span></td>
+                    <td>${App.formatDate(user.created_at, { year: 'numeric' })}</td>
+                    <td class="actions">
+                        <button class="btn btn-sm btn-outline" onclick="editUser(${user.id})">✏️</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id})">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function editUser(id) {
+            const user = usersList.find(u => u.id === id);
+            if (!user) return;
+            
+            document.getElementById('userId').value = user.id;
+            document.getElementById('userRole').value = user.role;
+            document.getElementById('userSubscription').value = user.subscription_type;
+            document.getElementById('userActive').checked = user.is_active;
+            
+            App.openModal('userModal');
+        }
+        
+        async function saveUser() {
+            const id = document.getElementById('userId').value;
+            const data = {
+                role: document.getElementById('userRole').value,
+                subscription_type: document.getElementById('userSubscription').value,
+                is_active: document.getElementById('userActive').checked
+            };
+            
+            try {
+                await API.admin.updateUser(id, data);
+                App.showToast('Utilizator actualizat!', 'success');
+                App.closeModal('userModal');
+                loadUsers();
+            } catch (error) {
+                App.showToast(error.message, 'error');
+            }
+        }
+        
+        function deleteUser(id) {
+            App.confirm('Ești sigur că vrei să ștergi acest utilizator?', async () => {
+                try {
+                    await API.admin.deleteUser(id);
+                    App.showToast('Utilizator șters!', 'success');
+                    loadUsers();
+                } catch (error) {
+                    App.showToast(error.message, 'error');
+                }
+            });
+        }
+        
+        loadUsers();
+    </script>
+</body>
+</html>

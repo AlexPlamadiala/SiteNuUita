@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autentificare - NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-sidebar">
+            <a href="/" class="auth-sidebar-logo">🎂 NuUita.ro</a>
+            <h2>Bine ai revenit!</h2>
+            <p>Conectează-te pentru a vedea evenimentele tale și a nu mai uita niciodată zilele importante ale celor dragi.</p>
+            
+            <div class="auth-features">
+                <div class="auth-feature">
+                    <div class="auth-feature-icon">🔔</div>
+                    <div class="auth-feature-text">Notificări personalizate</div>
+                </div>
+                <div class="auth-feature">
+                    <div class="auth-feature-icon">💌</div>
+                    <div class="auth-feature-text">Felicitări digitale</div>
+                </div>
+                <div class="auth-feature">
+                    <div class="auth-feature-icon">📅</div>
+                    <div class="auth-feature-text">Calendar smart</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="auth-form-container">
+            <div class="auth-form-header">
+                <h1>Autentificare</h1>
+                <p>Introdu datele contului tău</p>
+            </div>
+            
+            <div id="loginAlert" class="alert hidden"></div>
+            
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="nume@email.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Parolă</label>
+                    <div class="password-toggle">
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                        <button type="button" class="password-toggle-btn" onclick="togglePassword(this)">👁</button>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    <span class="btn-text">Conectare</span>
+                    <span class="btn-loading hidden">Se încarcă...</span>
+                </button>
+            </form>
+            
+            <div class="auth-link">
+                Nu ai cont? <a href="/register.html">Înregistrează-te</a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        // Redirecționează dacă e deja autentificat
+        App.redirectIfAuthenticated();
+        
+        // Toggle password visibility
+        function togglePassword(btn) {
+            const input = btn.previousElementSibling;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                btn.textContent = '👁';
+            }
+        }
+        
+        // Login form
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('loginBtn');
+            const alert = document.getElementById('loginAlert');
+            
+            btn.disabled = true;
+            btn.querySelector('.btn-text').classList.add('hidden');
+            btn.querySelector('.btn-loading').classList.remove('hidden');
+            alert.classList.add('hidden');
+            
+            try {
+                const formData = App.getFormData(this);
+                const response = await API.auth.login(formData);
+                
+                App.showToast('Autentificare reușită! Bine ai revenit!', 'success');
+                
+                // Redirecționează
+                setTimeout(() => {
+                    if (response.user.role === 'admin') {
+                        window.location.href = '/admin';
+                    } else {
+                        window.location.href = '/dashboard.html';
+                    }
+                }, 500);
+                
+            } catch (error) {
+                alert.className = 'alert alert-error';
+                alert.textContent = error.message;
+                alert.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.querySelector('.btn-text').classList.remove('hidden');
+                btn.querySelector('.btn-loading').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

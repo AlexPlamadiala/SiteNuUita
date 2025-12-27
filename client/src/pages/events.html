@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evenimente - NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <div class="sidebar-overlay"></div>
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-logo">🎂 NuUita.ro</a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/dashboard.html" class="sidebar-nav-item"><span class="icon">📊</span> Dashboard</a>
+                <a href="/contacts.html" class="sidebar-nav-item"><span class="icon">👥</span> Contacte</a>
+                <a href="/events.html" class="sidebar-nav-item active"><span class="icon">📅</span> Evenimente</a>
+                <a href="/profile.html" class="sidebar-nav-item"><span class="icon">👤</span> Profil</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="sidebar-nav-item" data-action="logout"><span class="icon">🚪</span> Deconectare</a>
+            </div>
+        </aside>
+        
+        <main class="main-area">
+            <header class="main-header">
+                <button class="mobile-menu-toggle" onclick="App.toggleSidebar()">☰</button>
+                <h1>Evenimente</h1>
+                <button class="btn btn-primary" onclick="openAddModal()">+ Adaugă eveniment</button>
+            </header>
+            
+            <div class="main-content-area">
+                <div id="eventsList" class="event-list">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add/Edit Event Modal -->
+    <div class="modal-overlay" id="eventModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Adaugă eveniment</h3>
+                <button class="modal-close" onclick="App.closeModal('eventModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="eventForm">
+                    <input type="hidden" name="id" id="eventId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Contact *</label>
+                        <select name="contact_id" class="form-control" required id="contactSelect">
+                            <option value="">Selectează contactul</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tip eveniment *</label>
+                        <select name="event_type_id" class="form-control" required id="eventTypeSelect">
+                            <option value="">Selectează tipul</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Titlu *</label>
+                        <input type="text" name="title" class="form-control" placeholder="Ex: Ziua de naștere Maria" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Data *</label>
+                        <input type="date" name="event_date" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Notifică-mă cu câte zile înainte</label>
+                        <select name="remind_days_before" class="form-control">
+                            <option value="1">1 zi</option>
+                            <option value="3">3 zile</option>
+                            <option value="7" selected>7 zile</option>
+                            <option value="14">14 zile</option>
+                            <option value="30">30 zile</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Mesaj personalizat (opțional)</label>
+                        <textarea name="custom_message" class="form-control" rows="3" placeholder="Un mesaj special pentru acest eveniment..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="App.closeModal('eventModal')">Anulează</button>
+                <button class="btn btn-primary" onclick="saveEvent()">Salvează</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        if (!App.requireAuth()) {}
+        
+        let eventsList = [];
+        let contactsList = [];
+        let eventTypesList = [];
+        
+        async function loadData() {
+            try {
+                const [eventsRes, contactsRes, typesRes] = await Promise.all([
+                    API.events.getAll(),
+                    API.contacts.getAll(),
+                    API.events.getEventTypes()
+                ]);
+                
+                eventsList = eventsRes.events;
+                contactsList = contactsRes.contacts;
+                eventTypesList = typesRes.eventTypes;
+                
+                renderEvents();
+                populateSelects();
+            } catch (error) {
+                App.showToast('Eroare la încărcarea datelor', 'error');
+            }
+        }
+        
+        function populateSelects() {
+            const contactSelect = document.getElementById('contactSelect');
+            contactSelect.innerHTML = '<option value="">Selectează contactul</option>' +
+                contactsList.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            
+            const typeSelect = document.getElementById('eventTypeSelect');
+            typeSelect.innerHTML = '<option value="">Selectează tipul</option>' +
+                eventTypesList.map(t => `<option value="${t.id}">${t.icon} ${t.name}</option>`).join('');
+        }
+        
+        function renderEvents() {
+            const list = document.getElementById('eventsList');
+            
+            if (eventsList.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <h3 class="empty-state-title">Niciun eveniment încă</h3>
+                        <p class="empty-state-text">Adaugă zile de naștere și alte evenimente importante.</p>
+                        <button class="btn btn-primary" onclick="openAddModal()">+ Adaugă primul eveniment</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = eventsList.map(event => {
+                const days = App.daysUntil(event.event_date);
+                let badgeClass = 'upcoming';
+                let badgeText = `În ${days} zile`;
+                
+                if (days === 0) {
+                    badgeClass = 'today';
+                    badgeText = 'Azi! 🎉';
+                } else if (days <= 7) {
+                    badgeClass = 'soon';
+                }
+                
+                return `
+                    <div class="event-card" style="border-left-color: ${event.color || '#FF6B6B'}">
+                        <div class="event-icon">${event.icon || '🎂'}</div>
+                        <div class="event-info">
+                            <div class="event-title">${event.title}</div>
+                            <div class="event-meta">
+                                <span class="event-date">📅 ${App.formatDate(event.event_date)}</span>
+                                <span class="event-contact">👤 ${event.contact_name}</span>
+                                <span>${event.event_type_name}</span>
+                            </div>
+                        </div>
+                        <span class="days-badge ${badgeClass}">${badgeText}</span>
+                        <div style="display: flex; gap: 8px; margin-left: 15px;">
+                            <button class="btn btn-sm btn-outline" onclick="editEvent(${event.id})">✏️</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteEvent(${event.id})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function openAddModal() {
+            if (contactsList.length === 0) {
+                App.showToast('Trebuie să adaugi mai întâi un contact!', 'warning');
+                return;
+            }
+            document.getElementById('modalTitle').textContent = 'Adaugă eveniment';
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventId').value = '';
+            App.openModal('eventModal');
+        }
+        
+        function editEvent(id) {
+            const event = eventsList.find(e => e.id === id);
+            if (!event) return;
+            
+            document.getElementById('modalTitle').textContent = 'Editează eveniment';
+            document.getElementById('eventId').value = event.id;
+            
+            const form = document.getElementById('eventForm');
+            form.contact_id.value = event.contact_id;
+            form.event_type_id.value = event.event_type_id;
+            form.title.value = event.title;
+            form.event_date.value = event.event_date.split('T')[0];
+            form.remind_days_before.value = event.remind_days_before;
+            form.custom_message.value = event.custom_message || '';
+            
+            App.openModal('eventModal');
+        }
+        
+        async function saveEvent() {
+            const form = document.getElementById('eventForm');
+            const data = App.getFormData(form);
+            const id = data.id;
+            delete data.id;
+            
+            try {
+                if (id) {
+                    await API.events.update(id, data);
+                    App.showToast('Eveniment actualizat!', 'success');
+                } else {
+                    await API.events.create(data);
+                    App.showToast('Eveniment adăugat!', 'success');
+                }
+                
+                App.closeModal('eventModal');
+                loadData();
+            } catch (error) {
+                App.showToast(error.message, 'error');
+            }
+        }
+        
+        function deleteEvent(id) {
+            App.confirm('Ești sigur că vrei să ștergi acest eveniment?', async () => {
+                try {
+                    await API.events.delete(id);
+                    App.showToast('Eveniment șters!', 'success');
+                    loadData();
+                } catch (error) {
+                    App.showToast(error.message, 'error');
+                }
+            });
+        }
+        
+        loadData();
+    </script>
+</body>
+</html>

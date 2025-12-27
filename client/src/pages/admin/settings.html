@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setări - Admin NuUita.ro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <div class="sidebar-overlay"></div>
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/admin" class="sidebar-logo">🎂 NuUita.ro</a>
+                <span class="badge badge-primary">Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/admin" class="sidebar-nav-item"><span class="icon">📊</span> Dashboard</a>
+                <a href="/admin/users.html" class="sidebar-nav-item"><span class="icon">👥</span> Utilizatori</a>
+                <a href="/admin/settings.html" class="sidebar-nav-item active"><span class="icon">⚙️</span> Setări</a>
+                <hr style="margin: 15px 25px; border: none; border-top: 1px solid var(--gray-200);">
+                <a href="/dashboard.html" class="sidebar-nav-item"><span class="icon">🏠</span> Site principal</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="sidebar-nav-item" data-action="logout"><span class="icon">🚪</span> Deconectare</a>
+            </div>
+        </aside>
+        
+        <main class="main-area">
+            <header class="main-header admin-header">
+                <button class="mobile-menu-toggle" onclick="App.toggleSidebar()">☰</button>
+                <h1>Setări</h1>
+            </header>
+            
+            <div class="main-content-area">
+                <!-- Theme Settings -->
+                <div class="settings-section">
+                    <h3>🎨 Culori temă</h3>
+                    <p style="color: var(--gray-600); margin-bottom: 20px;">Personalizează culorile site-ului.</p>
+                    
+                    <form id="themeForm">
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label class="form-label">Culoare principală</label>
+                                <div class="color-picker-group">
+                                    <input type="color" name="primary_color" class="color-picker" value="#FF6B6B">
+                                    <span class="color-value">#FF6B6B</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Culoare secundară</label>
+                                <div class="color-picker-group">
+                                    <input type="color" name="secondary_color" class="color-picker" value="#FFE66D">
+                                    <span class="color-value">#FFE66D</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Culoare accent</label>
+                                <div class="color-picker-group">
+                                    <input type="color" name="accent_color" class="color-picker" value="#4ECDC4">
+                                    <span class="color-value">#4ECDC4</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Culoare fundal</label>
+                                <div class="color-picker-group">
+                                    <input type="color" name="background_color" class="color-picker" value="#FFF9F0">
+                                    <span class="color-value">#FFF9F0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Salvează culorile</button>
+                    </form>
+                </div>
+                
+                <!-- Limits Settings -->
+                <div class="settings-section">
+                    <h3>📊 Limite plan gratuit</h3>
+                    <form id="limitsForm">
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label class="form-label">Max contacte (gratuit)</label>
+                                <input type="number" name="free_max_contacts" class="form-control" value="5" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Max evenimente (gratuit)</label>
+                                <input type="number" name="free_max_events" class="form-control" value="10" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Preț Premium (RON/lună)</label>
+                                <input type="number" name="premium_price" class="form-control" value="19.99" step="0.01" min="0">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Salvează limitele</button>
+                    </form>
+                </div>
+                
+                <!-- General Settings -->
+                <div class="settings-section">
+                    <h3>⚙️ Setări generale</h3>
+                    <form id="generalForm">
+                        <div class="form-group">
+                            <label class="form-label">Numele aplicației</label>
+                            <input type="text" name="app_name" class="form-control" value="NuUita.ro">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Slogan</label>
+                            <input type="text" name="app_tagline" class="form-control" value="Nu uita niciodată zilele importante">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" name="maintenance_mode" id="maintenanceMode">
+                                Mod mentenanță (site-ul nu va fi accesibil)
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Salvează setările</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        if (!App.requireAdmin()) {}
+        
+        // Update color value display
+        document.querySelectorAll('.color-picker').forEach(picker => {
+            picker.addEventListener('input', function() {
+                this.nextElementSibling.textContent = this.value.toUpperCase();
+            });
+        });
+        
+        async function loadSettings() {
+            try {
+                const response = await API.admin.getSettings();
+                const settings = response.settings;
+                
+                // Apply theme settings
+                if (settings.theme) {
+                    settings.theme.forEach(s => {
+                        const input = document.querySelector(`[name="${s.key}"]`);
+                        if (input) {
+                            input.value = s.value;
+                            if (input.type === 'color') {
+                                input.nextElementSibling.textContent = s.value.toUpperCase();
+                            }
+                        }
+                    });
+                }
+                
+                // Apply limits
+                if (settings.limits) {
+                    settings.limits.forEach(s => {
+                        const input = document.querySelector(`[name="${s.key}"]`);
+                        if (input) input.value = s.value;
+                    });
+                }
+                
+                // Apply pricing
+                if (settings.pricing) {
+                    settings.pricing.forEach(s => {
+                        const input = document.querySelector(`[name="${s.key}"]`);
+                        if (input) input.value = s.value;
+                    });
+                }
+                
+                // Apply general
+                if (settings.general) {
+                    settings.general.forEach(s => {
+                        const input = document.querySelector(`[name="${s.key}"]`);
+                        if (input) {
+                            if (input.type === 'checkbox') {
+                                input.checked = s.value === true || s.value === 'true';
+                            } else {
+                                input.value = s.value;
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                App.showToast('Eroare la încărcarea setărilor', 'error');
+            }
+        }
+        
+        async function saveSettings(formId) {
+            const form = document.getElementById(formId);
+            const data = App.getFormData(form);
+            
+            // Handle checkbox
+            if (data.maintenance_mode !== undefined) {
+                data.maintenance_mode = form.maintenance_mode.checked ? 'true' : 'false';
+            }
+            
+            try {
+                await API.admin.updateSettings(data);
+                App.showToast('Setări salvate!', 'success');
+            } catch (error) {
+                App.showToast(error.message, 'error');
+            }
+        }
+        
+        document.getElementById('themeForm').addEventListener('submit', e => { e.preventDefault(); saveSettings('themeForm'); });
+        document.getElementById('limitsForm').addEventListener('submit', e => { e.preventDefault(); saveSettings('limitsForm'); });
+        document.getElementById('generalForm').addEventListener('submit', e => { e.preventDefault(); saveSettings('generalForm'); });
+        
+        loadSettings();
+    </script>
+</body>
+</html>
